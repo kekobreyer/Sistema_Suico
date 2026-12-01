@@ -10,6 +10,13 @@ os resultados e o sistema calcula a classificação com os critérios de desempa
 Roda direto no navegador, sem servidor nem instalação. Os dados ficam salvos no próprio navegador
 e podem ser exportados ou importados em arquivo `.json`.
 
+## Vídeo de demonstração
+
+O arquivo [`demonstracao.mp4`](demonstracao.mp4) (cerca de 7 minutos) mostra um torneio completo:
+criação, inscrição dos participantes (por `.txt`, por vírgula e um a um), ordenação da lista inicial,
+as rodadas com lançamento de resultados, a classificação, o histórico, o encerramento e a exportação
+e importação do torneio.
+
 ## Como executar
 
 Abra o arquivo `index.html` em um navegador (Chrome, Firefox, Edge).
@@ -79,5 +86,6 @@ js/app.js                      Interface: desenha as telas, trata os cliques e s
 tests/swiss.test.js            Testes automatizados das regras (node --test)
 img/lobo.webp                  Imagem do topo da página
 exemplos/jogadores.txt         Lista de jogadores de exemplo para o "Importar .txt"
+demonstracao.mp4               Vídeo de demonstração da ferramenta
 docs/REQUISITOS-FUNCIONAIS.txt Lista dos requisitos funcionais
 ```
