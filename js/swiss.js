@@ -565,11 +565,11 @@ function pairRound(input) {
 // ===========================================================================
 // Classificação e desempate (seção 5.9) [PROVISÓRIO]
 //
-// Critérios, nesta ordem:
+// Critérios, nesta ordem (RF14):
 //   1. pontos;
-//   2. Buchholz: soma dos pontos de todos os adversários que o jogador enfrentou
+//   2. confronto direto, só se todos os empatados jogaram entre si;
+//   3. Buchholz: soma dos pontos de todos os adversários que o jogador enfrentou
 //      (quem enfrentou adversários mais fortes fica na frente);
-//   3. confronto direto, só se todos os empatados jogaram entre si;
 //   4. se continuar empatado, os jogadores dividem a posição (ex.: "3º-4º").
 // ===========================================================================
 
@@ -607,31 +607,34 @@ function computeStandings(t) {
     });
   }
 
-  // 2) Ordena: mais pontos; depois maior Buchholz; depois lista inicial.
+  // 2) Ordena por pontos (mais pontos primeiro). No empate, deixa na ordem da
+  //    lista inicial só para ter uma ordem fixa; quem decide é o desempate abaixo.
   rows.sort(function (x, y) {
     if (x.points !== y.points) return y.points - x.points;
-    if (x.buchholz !== y.buchholz) return y.buchholz - x.buchholz;
     return x.seed - y.seed;
   });
 
-  // 3) Quem empata em pontos E em Buchholz forma um "bloco". Cada bloco passa
-  //    pelo confronto direto, que pode quebrá-lo em grupos menores.
+  // 3) Desempate, em etapas:
+  //    a) quem tem os mesmos pontos forma um "bloco";
+  //    b) o bloco passa pelo confronto direto, que pode quebrá-lo em grupos menores;
+  //    c) cada grupo que continuar empatado é ordenado pelo Buchholz;
+  //    d) quem empatar até no Buchholz divide a posição.
   //    No fim, `tiedGroups` é uma lista de grupos em ordem de classificação;
   //    quem está no mesmo grupo divide a posição.
   const tiedGroups = [];
   let start = 0;
   while (start < rows.length) {
-    // Avança `end` enquanto os jogadores continuam empatados com rows[start].
+    // Avança `end` enquanto os jogadores têm os mesmos pontos que rows[start].
     let end = start;
-    while (end < rows.length &&
-           rows[end].points === rows[start].points &&
-           rows[end].buchholz === rows[start].buchholz) {
+    while (end < rows.length && rows[end].points === rows[start].points) {
       end++;
     }
 
     const block = rows.slice(start, end); // jogadores das posições start até end - 1
-    for (const group of headToHead(block, summary)) {
-      tiedGroups.push(group);
+    for (const group of headToHead(block, summary)) {   // etapa b
+      for (const subgroup of splitByBuchholz(group)) {  // etapa c
+        tiedGroups.push(subgroup);
+      }
     }
     start = end;
   }
@@ -659,6 +662,29 @@ function computeStandings(t) {
     position = last + 1;
   }
   return standings;
+}
+
+/**
+ * Desempate pelo Buchholz: ordena o grupo do maior Buchholz para o menor e
+ * junta quem tiver o mesmo valor (esses continuam empatados e dividem a posição).
+ *
+ * @param {Array} group linhas da classificação que continuam empatadas
+ * @returns {Array<Array>} lista de grupos, do maior Buchholz para o menor
+ */
+function splitByBuchholz(group) {
+  const sorted = group.slice();
+  sorted.sort(function (x, y) { return y.buchholz - x.buchholz; });
+
+  const groups = [];
+  for (const row of sorted) {
+    const lastGroup = groups[groups.length - 1];
+    if (lastGroup !== undefined && lastGroup[0].buchholz === row.buchholz) {
+      lastGroup.push(row);
+    } else {
+      groups.push([row]);
+    }
+  }
+  return groups;
 }
 
 /**

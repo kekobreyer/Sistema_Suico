@@ -423,7 +423,7 @@
       "<tbody>" + body + "</tbody></table></div>" +
       '<p class="muted small">Pontuação: vitória ' + Swiss.CONFIG.points.win + ", empate " + Swiss.CONFIG.points.draw +
       ", derrota " + Swiss.CONFIG.points.loss + ", folga " + Swiss.CONFIG.points.bye + ". " +
-      "Desempate: Buchholz (soma dos pontos dos adversários; folga soma 0) → confronto direto → posição dividida.</p>" +
+      "Desempate: confronto direto (se todos os empatados jogaram entre si) → Buchholz (soma dos pontos dos adversários; folga soma 0) → posição dividida.</p>" +
       "</section>";
   }
 

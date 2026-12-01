@@ -337,13 +337,14 @@ test("classificação: pontos e Buchholz (folga soma 0)", () => {
   assert.equal(by[2].label, "3º");
 });
 
-test("classificação: Buchholz desempata", () => {
+test("classificação: empatados que se enfrentaram (confronto direto e Buchholz concordam)", () => {
   const t = makeTournament(4); // R1: 1×4, 2×3
   Swiss.generateRound(t);
   setResults(t, { winners: [1, 2] });
   Swiss.generateRound(t); // R2: 1×2, 3×4
   setResults(t, { winners: [1, 3] });
-  // pontos: 1=4, 2=2, 3=2, 4=0. Buchholz de 2: (3:2)+(1:4)=6; de 3: (2:2)+(4:0)=2
+  // pontos: 1=4, 2=2, 3=2, 4=0. 2 e 3 empatam; 2 venceu 3 no confronto direto.
+  // Buchholz de 2: (3:2)+(1:4)=6; de 3: (2:2)+(4:0)=2 → também favorece o 2.
   const st = Swiss.computeStandings(t);
   assert.deepEqual(st.map((r) => [r.id, r.label]), [[1, "1º"], [2, "2º"], [3, "3º"], [4, "4º"]]);
   assert.equal(st[1].buchholz, 6);
@@ -470,6 +471,42 @@ test("RF21/RF22 — jogadores cadastrados em lote jogam normalmente", () => {
   const r = Swiss.generateRound(t);
   // 1ª rodada pela lista inicial: 1×8, 2×7, 3×6, 4×5
   assert.deepEqual(r.pairings.map((g) => [g.a, g.b]), [[1, 8], [2, 7], [3, 6], [4, 5]]);
+});
+
+test("classificação: confronto direto vem ANTES do Buchholz (RF14)", () => {
+  // 8 jogadores, 3 rodadas montadas à mão.
+  const t = Swiss.createTournament("X");
+  for (let i = 1; i <= 8; i++) Swiss.addPlayer(t, String(i));
+  Swiss.startTournament(t);
+  const round = (number, games) => ({
+    number,
+    pairings: games.map(([a, b, result], i) => ({ table: i + 1, a, b, result })),
+    bye: null, rematches: [], byeRepeated: false
+  });
+  t.rounds = [
+    round(1, [[1, 2, "B"], [3, 7, "A"], [4, 8, "B"], [5, 6, "D"]]),
+    round(2, [[1, 3, "A"], [2, 4, "B"], [5, 7, "A"], [6, 8, "A"]]),
+    round(3, [[1, 5, "D"], [2, 6, "D"], [3, 8, "A"], [4, 7, "B"]])
+  ];
+  // Pontos: 3, 5 e 6 → 4 · 1 e 2 → 3 · 4, 7 e 8 → 2
+  const st = Swiss.computeStandings(t);
+  const by = Object.fromEntries(st.map((r) => [r.id, r]));
+
+  // 1 e 2 empatam com 3 pontos e se enfrentaram: 2 venceu.
+  // O Buchholz favorece o 1 (11 contra 9), mas o confronto direto vem antes → 2 fica à frente.
+  assert.equal(by[1].points, 3);
+  assert.equal(by[2].points, 3);
+  assert.equal(by[1].buchholz, 11);
+  assert.equal(by[2].buchholz, 9);
+  assert.equal(by[2].label, "4º");
+  assert.equal(by[1].label, "5º");
+
+  // 3, 5 e 6 empatam com 4 pontos, mas o 3 não jogou com 5 nem com 6:
+  // o confronto direto não se aplica e o Buchholz decide (5 e 6: 9; 3: 7).
+  // 5 e 6 empatam também no Buchholz → dividem a posição.
+  assert.equal(by[5].label, "1º-2º");
+  assert.equal(by[6].label, "1º-2º");
+  assert.equal(by[3].label, "3º");
 });
 
 test("importar rejeita arquivos inválidos", () => {
