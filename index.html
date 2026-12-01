@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Torneio de Xadrez — Sistema Suíço</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">♞</span>
+        <div>
+          <div class="brand-title" id="tournament-name">Torneio de Xadrez</div>
+          <div class="brand-sub" id="tournament-status">Sistema suíço</div>
+        </div>
+      </div>
+      <nav class="menu" aria-label="Menu">
+        <button type="button" class="btn btn-ghost" data-action="export">Exportar</button>
+        <button type="button" class="btn btn-ghost" data-action="import">Importar</button>
+        <button type="button" class="btn btn-ghost" data-action="new">Novo torneio</button>
+      </nav>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Telas" hidden>
+      <button type="button" class="tab" data-tab="players">Jogadores</button>
+      <button type="button" class="tab" data-tab="round">Rodada</button>
+      <button type="button" class="tab" data-tab="standings">Classificação</button>
+      <button type="button" class="tab" data-tab="history">Histórico</button>
+    </nav>
+  </header>
+
+  <div class="banner no-print" id="storage-warning" hidden>
+    Não foi possível salvar automaticamente neste navegador. Use <strong>Exportar</strong> para não perder o torneio.
+  </div>
+
+  <main class="container" id="app"></main>
+
+  <input type="file" id="import-file" accept=".json,application/json" hidden>
+
+  <dialog id="dialog" class="dialog">
+    <form method="dialog" class="dialog-body">
+      <h2 id="dialog-title"></h2>
+      <div id="dialog-message"></div>
+      <div class="dialog-actions" id="dialog-actions"></div>
+    </form>
+  </dialog>
+
+  <div class="toast no-print" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/swiss.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+REQUISITOS FUNCIONAIS - TORNEIO DE XADREZ (SISTEMA SUICO)
+
+RF01. Criar torneio com nome (um torneio por vez).
+RF02. Cadastrar, editar e remover jogadores (so nome), antes de iniciar.
+RF03. Ordenar a lista inicial manualmente (arrastar ou subir/descer) ou sortear.
+RF04. Iniciar o torneio, fechando as inscricoes.
+RF05. Sugerir o numero de rodadas (teto de log2 do numero de jogadores), sem ser fixo.
+RF06. Pontuar vitoria 2, empate 1, derrota 0, folga 2.
+RF07. Dar folga, com numero impar de jogadores, ao mais abaixo que ainda nao folgou.
+RF08. Emparceirar a 1a rodada pela lista inicial: 1o x ultimo, 2o x penultimo...
+RF09. Emparceirar as rodadas seguintes por grupos de pontuacao, com flutuante descendo para o grupo de baixo.
+RF10. Evitar revanche; se for inevitavel, permitir o minimo e avisar o arbitro.
+RF11. Lancar resultado por mesa: A venceu, empate ou B venceu.
+RF12. So gerar a proxima rodada com todos os resultados lancados.
+RF13. Corrigir resultados apenas da rodada atual.
+RF14. Mostrar classificacao com desempate: pontos, confronto direto, Buchholz, posicao dividida.
+RF15. Imprimir a classificacao.
+RF16. Mostrar historico das rodadas com resultados.
+RF17. Salvar automaticamente no navegador a cada alteracao.
+RF18. Exportar e importar o torneio em arquivo .json.
+RF19. Novo torneio: avisar que apaga o atual e oferecer exportar antes.
+RF20. Encerrar o torneio quando o arbitro quiser.
+
+
+RF21. Cadastrar jogadores por txt.
+RF22. Cadastro multiplo de jogadores em formato separado por virgulas.

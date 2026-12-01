@@ -1,0 +1,4 @@
+# Documentos de apoio ficam s? no computador local.
+# Apenas os requisitos funcionais v?o para o reposit?rio.
+docs/*
+!docs/REQUISITOS-FUNCIONAIS.txt
