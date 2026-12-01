@@ -1,5 +1,7 @@
 /*
- * swiss.js: regras do torneio de xadrez no sistema suíço.
+ * swiss.js: regras de um torneio no sistema suíço.
+ * Serve para qualquer jogo ou esporte em que cada partida tem dois lados
+ * e termina em vitória de um deles ou empate.
  *
  * Este arquivo NÃO mexe na tela (DOM). Ele só recebe dados, aplica as regras
  * e devolve resultados. Por isso pode ser usado em dois lugares:
@@ -14,7 +16,7 @@
  * arquivo .json exportado:
  *
  * {
- *   format: "xadrez-suico",        // identifica arquivos deste sistema
+ *   format: "torneio-suico",       // identifica arquivos deste sistema
  *   version: 1,
  *   name: "Torneio X",
  *   status: "setup" | "running" | "finished",  // inscrições / em andamento / encerrado
@@ -50,7 +52,7 @@ const CONFIG = {
   searchBudget: 200000    // limite de tentativas do backtracking (evita travar a página)
 };
 
-const FORMAT = "xadrez-suico";
+const FORMAT = "torneio-suico";
 const VERSION = 1;
 
 // Quando alguém folga, registramos no histórico que ele "jogou contra" este id

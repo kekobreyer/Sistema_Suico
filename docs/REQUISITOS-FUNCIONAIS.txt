@@ -1,4 +1,4 @@
-REQUISITOS FUNCIONAIS - TORNEIO DE XADREZ (SISTEMA SUICO)
+REQUISITOS FUNCIONAIS - TORNEIO (SISTEMA SUICO)
 
 RF01. Criar torneio com nome (um torneio por vez).
 RF02. Cadastrar, editar e remover jogadores (so nome), antes de iniciar.

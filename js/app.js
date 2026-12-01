@@ -4,7 +4,7 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "xadrez-suico:torneio";
+  var STORAGE_KEY = "torneio-suico:torneio";
 
   var T = null;          // torneio atual (ou null)
   var tab = null;        // aba aberta
@@ -201,9 +201,9 @@
   function render() {
     var tabs = $("tabs");
     if (!T) {
-      $("tournament-name").textContent = "Torneio de Xadrez";
+      $("tournament-name").textContent = "Gerenciador de Torneios";
       $("tournament-status").textContent = "Sistema suíço";
-      document.title = "Torneio de Xadrez — Sistema Suíço";
+      document.title = "Gerenciador de Torneios — Sistema Suíço";
       tabs.hidden = true;
       app.innerHTML = renderWelcome();
       var input = app.querySelector("input[name=name]");
@@ -239,7 +239,7 @@
   function renderWelcome() {
     return '<section class="card narrow">' +
       "<h1>Novo torneio</h1>" +
-      '<p class="muted">Organize um torneio de xadrez pelo sistema suíço. Os dados ficam salvos neste navegador.</p>' +
+      '<p class="muted">Organize um torneio pelo sistema suíço. Os dados ficam salvos neste navegador.</p>' +
       '<form data-form="create" class="stack">' +
       '<label class="field"><span>Nome do torneio</span>' +
       '<input name="name" maxlength="120" autocomplete="off" placeholder="Ex.: Torneio da Semana Acadêmica" required></label>' +
