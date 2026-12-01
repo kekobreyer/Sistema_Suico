@@ -179,6 +179,7 @@ input:focus-visible, button:focus-visible {
 
 /* ---------- Jogadores ---------- */
 .inline-form { display: flex; gap: 0.5rem; }
+.inline-form .btn { flex-shrink: 0; white-space: nowrap; } /* botões não encolhem; o campo se ajusta */
 .player-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .player-list li {
   display: flex;

@@ -288,8 +288,12 @@
     return '<section class="card">' +
       '<div class="card-head"><h2>Jogadores</h2><span class="badge">' + n + " / " + max + "</span></div>" +
       '<form data-form="add-player" class="inline-form">' +
-      '<input name="name" maxlength="80" autocomplete="off" placeholder="Nome do jogador" aria-label="Nome do jogador"' + (full ? " disabled" : "") + ">" +
-      '<button class="btn btn-primary"' + (full ? " disabled" : "") + ">Adicionar</button></form>" +
+      // maxlength grande porque o campo também aceita vários nomes separados por vírgula (RF22).
+      '<input name="name" maxlength="5000" autocomplete="off" placeholder="Nome do jogador" aria-label="Nome do jogador"' + (full ? " disabled" : "") + ">" +
+      '<button class="btn btn-primary"' + (full ? " disabled" : "") + ">Adicionar</button>" +
+      '<button type="button" class="btn" data-action="import-txt"' + (full ? " disabled" : "") + ">Importar .txt</button></form>" +
+      '<p class="hint">Para cadastrar vários de uma vez, separe os nomes por vírgula (ex.: Ana, Bruno, Carla) ' +
+      "ou importe um arquivo .txt com um nome por linha.</p>" +
       (n ? '<p class="hint">A ordem abaixo é a <strong>lista inicial</strong>, do mais forte para o mais fraco. ' +
         "Arraste os nomes ou use ↑ ↓ para ordenar, ou clique em “Sortear”.</p>" +
         '<ol class="player-list" id="player-list">' + items + "</ol>"
@@ -468,6 +472,7 @@
     switch (action) {
       case "export": exportFile(); break;
       case "import": $("import-file").click(); break;
+      case "import-txt": $("import-txt").click(); break; // abre a janela de escolher arquivo (RF21)
       case "new": newTournament(); break;
       case "print": window.print(); break;
 
@@ -537,6 +542,27 @@
     }
   }
 
+  /**
+   * Cadastra todos os jogadores contidos em `text` (nomes separados por vírgula
+   * ou um por linha) e avisa quantos entraram. A regra fica em Swiss.addPlayersFromText.
+   */
+  function addManyPlayers(text) {
+    var added = act(function () { return Swiss.addPlayersFromText(T, text); });
+    if (added) { // se deu erro, `act` já mostrou a mensagem e devolve undefined
+      toast(plural(added.length, "jogador adicionado", "jogadores adicionados") + ".");
+    }
+  }
+
+  /** Lê o arquivo .txt escolhido e cadastra os nomes dele (RF21). */
+  function importPlayersFromTxt(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      addManyPlayers(String(reader.result));
+    };
+    reader.onerror = function () { toast("Não foi possível ler o arquivo.", true); };
+    reader.readAsText(file); // lê o arquivo como texto (UTF-8)
+  }
+
   function handleSubmit(form) {
     var kind = form.getAttribute("data-form");
     var input = form.querySelector("input[name=name]");
@@ -547,6 +573,12 @@
       save(); render();
     } else if (kind === "add-player") {
       if (!value.trim()) { input.focus(); return; }
+      // Tem vírgula? Então são vários nomes de uma vez (RF22).
+      if (value.indexOf(",") !== -1) {
+        focusAdd = true;
+        addManyPlayers(value);
+        return;
+      }
       var dup = T.players.some(function (p) { return p.name.toLowerCase() === value.trim().replace(/\s+/g, " ").toLowerCase(); });
       focusAdd = true;
       act(function () { Swiss.addPlayer(T, value); });
@@ -591,6 +623,13 @@
     var f = this.files && this.files[0];
     this.value = "";
     if (f) importFile(f);
+  });
+
+  // Arquivo .txt com nomes de jogadores escolhido (RF21).
+  $("import-txt").addEventListener("change", function () {
+    var file = this.files && this.files[0];
+    this.value = ""; // limpa, para permitir escolher o mesmo arquivo de novo
+    if (file) importPlayersFromTxt(file);
   });
 
   // Arrastar e soltar na lista inicial

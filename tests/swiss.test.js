@@ -396,6 +396,82 @@ test("classificação: confronto direto entre dois empatados", () => {
   assert.deepEqual(st.map((r) => [r.id, r.label]), [[4, "1º"], [2, "2º"], [1, "3º"], [3, "4º"]]);
 });
 
+// ---------------------------------------------------------------------------
+// RF21 e RF22: cadastro de vários jogadores (arquivo .txt e lista com vírgulas)
+// ---------------------------------------------------------------------------
+
+test("RF22 — separa nomes por vírgula e arruma os espaços", () => {
+  assert.deepEqual(
+    Swiss.parsePlayerNames("Ana,Bruno ,  Carla   Souza ,Davi"),
+    ["Ana", "Bruno", "Carla Souza", "Davi"]
+  );
+});
+
+test("RF21 — separa nomes por linha (Linux \\n e Windows \\r\\n)", () => {
+  assert.deepEqual(Swiss.parsePlayerNames("Ana\nBruno\nCarla"), ["Ana", "Bruno", "Carla"]);
+  assert.deepEqual(Swiss.parsePlayerNames("Ana\r\nBruno\r\nCarla\r\n"), ["Ana", "Bruno", "Carla"]);
+});
+
+test("RF21/RF22 — ignora linhas em branco e vírgulas sobrando; aceita os dois formatos misturados", () => {
+  const text = "\n  Ana, Bruno\n\n,,Carla,\n   \nDavi  \n";
+  assert.deepEqual(Swiss.parsePlayerNames(text), ["Ana", "Bruno", "Carla", "Davi"]);
+  assert.deepEqual(Swiss.parsePlayerNames(""), []);
+  assert.deepEqual(Swiss.parsePlayerNames(" , ,\n"), []);
+});
+
+test("RF22 — cadastra vários jogadores na ordem digitada", () => {
+  const t = Swiss.createTournament("X");
+  Swiss.addPlayer(t, "Zé");
+  const added = Swiss.addPlayersFromText(t, "Ana, Bruno, Carla");
+  assert.equal(added.length, 3);
+  assert.deepEqual(t.players.map((p) => p.name), ["Zé", "Ana", "Bruno", "Carla"]);
+  // ids continuam a sequência normal
+  assert.deepEqual(t.players.map((p) => p.id), [1, 2, 3, 4]);
+});
+
+test("RF21 — cadastra jogadores a partir do conteúdo de um .txt (um por linha, com acentos)", () => {
+  const t = Swiss.createTournament("X");
+  const fileContent = "João da Silva\r\nMárcia Conceição\r\n\r\nÍtalo\r\n";
+  Swiss.addPlayersFromText(t, fileContent);
+  assert.deepEqual(t.players.map((p) => p.name), ["João da Silva", "Márcia Conceição", "Ítalo"]);
+});
+
+test("RF21/RF22 — texto sem nenhum nome dá erro e não cadastra ninguém", () => {
+  const t = Swiss.createTournament("X");
+  assert.throws(() => Swiss.addPlayersFromText(t, " , \n\n ,"), /Nenhum nome/);
+  assert.equal(t.players.length, 0);
+});
+
+test("RF21/RF22 — tudo ou nada: se não couberem todos no limite, ninguém é cadastrado", () => {
+  const t = Swiss.createTournament("X");
+  for (let i = 1; i <= 98; i++) Swiss.addPlayer(t, "J" + i);
+  assert.throws(() => Swiss.addPlayersFromText(t, "A, B, C"), /vagas restantes: 2/);
+  assert.equal(t.players.length, 98);
+  Swiss.addPlayersFromText(t, "A, B"); // exatamente as 2 vagas que restam
+  assert.equal(t.players.length, 100);
+});
+
+test("RF21/RF22 — tudo ou nada: um nome vazio na lista impede o cadastro de todos", () => {
+  const t = Swiss.createTournament("X");
+  assert.throws(() => Swiss.addPlayers(t, ["Ana", "   ", "Bruno"]), /obrigatório/);
+  assert.equal(t.players.length, 0);
+});
+
+test("RF21/RF22 — não cadastra em lote depois de iniciar o torneio", () => {
+  const t = makeTournament(4);
+  assert.throws(() => Swiss.addPlayersFromText(t, "Ana, Bruno"), /fechadas/);
+  assert.equal(t.players.length, 4);
+});
+
+test("RF21/RF22 — jogadores cadastrados em lote jogam normalmente", () => {
+  const t = Swiss.createTournament("X");
+  Swiss.addPlayersFromText(t, "A, B, C, D\nE\nF\nG\nH");
+  Swiss.startTournament(t);
+  const r = Swiss.generateRound(t);
+  // 1ª rodada pela lista inicial: 1×8, 2×7, 3×6, 4×5
+  assert.deepEqual(r.pairings.map((g) => [g.a, g.b]), [[1, 8], [2, 7], [3, 6], [4, 5]]);
+});
+
 test("importar rejeita arquivos inválidos", () => {
   assert.throws(() => Swiss.parseTournament("isto não é json"), /JSON/);
   assert.throws(() => Swiss.parseTournament("{}"), /não é um torneio/);

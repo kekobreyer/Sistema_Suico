@@ -743,13 +743,18 @@ function requireStatus(t, status, message) {
 }
 
 /**
- * Limpa o nome digitado: troca qualquer sequência de espaços (ou tabs e quebras
- * de linha) por um único espaço e tira os espaços das pontas.
+ * Arruma os espaços de um nome: troca qualquer sequência de espaços (ou tabs e
+ * quebras de linha) por um único espaço e tira os espaços das pontas.
  * Ex.: "  Ana   Maria " → "Ana Maria".
  */
-function cleanName(name) {
+function normalizeSpaces(name) {
   if (name === undefined || name === null) name = "";
-  name = String(name).replace(/\s+/g, " ").trim();
+  return String(name).replace(/\s+/g, " ").trim();
+}
+
+/** Arruma os espaços do nome e garante que ele não ficou vazio. */
+function cleanName(name) {
+  name = normalizeSpaces(name);
   if (name === "") fail("O nome do jogador é obrigatório.");
   return name;
 }
@@ -773,6 +778,78 @@ function addPlayer(t, name) {
   t.nextId = t.nextId + 1;
   t.players.push(player);
   return player;
+}
+
+// ---------------------------------------------------------------------------
+// Cadastro de vários jogadores de uma vez
+//   RF21: a partir de um arquivo .txt (um nome por linha);
+//   RF22: a partir de nomes separados por vírgula ("Ana, Bruno, Carla").
+// ---------------------------------------------------------------------------
+
+/**
+ * Separa um texto em uma lista de nomes.
+ * Aceita nomes separados por vírgula, um por linha, ou as duas coisas misturadas.
+ * Pedaços vazios (linhas em branco, vírgulas sobrando) são ignorados.
+ *
+ * Ex.: "Ana, Bruno\nCarla,,\n\n  Davi  " → ["Ana", "Bruno", "Carla", "Davi"]
+ */
+function parsePlayerNames(text) {
+  if (text === undefined || text === null) text = "";
+
+  // Corta o texto em cada vírgula e em cada quebra de linha.
+  // A quebra de linha pode ser \n (Linux/Mac) ou \r\n (Windows); por isso
+  // cortamos tanto no \r quanto no \n. Os pedaços vazios que sobram são ignorados abaixo.
+  const pieces = String(text).split(/[,\r\n]/);
+
+  const names = [];
+  for (const piece of pieces) {
+    const name = normalizeSpaces(piece);
+    if (name !== "") names.push(name);
+  }
+  return names;
+}
+
+/**
+ * Cadastra vários jogadores, na ordem em que aparecem em `names`.
+ *
+ * É "tudo ou nada": se houver qualquer problema (inscrições fechadas, lista vazia,
+ * nome vazio ou falta de vagas), nenhum jogador é cadastrado.
+ *
+ * @param {Array<string>} names nomes dos jogadores
+ * @returns {Array<object>} os jogadores criados
+ */
+function addPlayers(t, names) {
+  requireStatus(t, "setup", "As inscrições estão fechadas.");
+  if (names.length === 0) fail("Nenhum nome de jogador encontrado.");
+
+  const freeSpots = CONFIG.maxPlayers - t.players.length;
+  if (names.length > freeSpots) {
+    fail("Não há vagas para " + names.length + " jogadores. Limite: " +
+         CONFIG.maxPlayers + " jogadores; vagas restantes: " + freeSpots + ".");
+  }
+
+  // Primeiro confere TODOS os nomes. Assim, se algum estiver vazio, o erro
+  // acontece antes de cadastrar qualquer um.
+  const cleanedNames = [];
+  for (const name of names) {
+    cleanedNames.push(cleanName(name));
+  }
+
+  // Tudo certo: agora cadastra um por um.
+  const added = [];
+  for (const name of cleanedNames) {
+    added.push(addPlayer(t, name));
+  }
+  return added;
+}
+
+/**
+ * Cadastra os jogadores contidos num texto: o conteúdo de um arquivo .txt (RF21)
+ * ou o que foi digitado com vírgulas (RF22).
+ * Retorna os jogadores criados.
+ */
+function addPlayersFromText(t, text) {
+  return addPlayers(t, parsePlayerNames(text));
 }
 
 function renamePlayer(t, id, name) {
@@ -1040,6 +1117,9 @@ const Swiss = {
   computeStandings: computeStandings,
   createTournament: createTournament,
   addPlayer: addPlayer,
+  parsePlayerNames: parsePlayerNames,
+  addPlayers: addPlayers,
+  addPlayersFromText: addPlayersFromText,
   renamePlayer: renamePlayer,
   removePlayer: removePlayer,
   movePlayer: movePlayer,
