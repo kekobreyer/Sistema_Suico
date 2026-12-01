@@ -52,7 +52,12 @@ p { margin: 0.4rem 0; }
   gap: 0.5rem 1rem;
 }
 .brand { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
-.brand-icon { font-size: 1.9rem; line-height: 1; color: var(--accent); }
+.brand-icon {
+  width: 3.2rem;
+  height: 3.2rem;
+  object-fit: contain; /* mostra a imagem inteira, sem cortar nem esticar */
+  flex-shrink: 0;      /* não encolhe quando o nome do torneio é comprido */
+}
 .brand-title { font-weight: 700; font-size: 1.05rem; overflow-wrap: anywhere; }
 .brand-sub { color: var(--muted); font-size: 0.85rem; }
 .menu { display: flex; flex-wrap: wrap; gap: 0.25rem; }
